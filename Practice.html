@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html>
+    <body>
+        <canvas id = "Canvas" width="640" height="480" style="border:10px solid grey"></canvas>
+
+        <script>
+           
+
+            //Geting Canvas
+            canvas =document.getElementById("Canvas");
+            ctx =canvas.getContext("2d");
+
+            //Half of the canvas
+            let X_c = canvas.width/2;
+            let Y_c = canvas.height/2;
+           
+             //define variables
+            var keyPressed ={};
+            let xnew = 50;
+            let ynew = 50;
+            let Xlocation = "left";
+            let Ylocation = "above";
+            let touch = false; 
+            //let X_a = 0;
+            let w_box = 100;
+            let h_box = 100;
+            let X_box_left = X_c - w_box;
+            let X_box_right = X_c + w_box;
+            let Y_box_top = Y_c + h_box;
+            let Y_box_bottom = Y_c - h_box;
+            //let X_c_a = X_c;
+            //let Y_c_a = Y_c;
+            let X_m = 0;
+            let Y_m = 0;
+            let X_f = X_c;
+            let Y_f = Y_c;
+            let X_sc = 0; //screen corner.
+            let Y_sc = 0; // Y screen corner.
+            
+            var animation ={
+                Idle_right: ["Otis_right_idle1.png"],
+                Idle_left: ["Otis_left_idle1.png"],
+                Walk_right: ["Otis_right_walk1.png,Otis_right_walk2.png"],
+                Walk_left: ["Otis_left_walk1.png,Otis_left_walk2.png"],
+            }
+            
+
+            //ctx.fillStyle="blue";
+            var Otis_right=new Image();
+            Otis_right.src="./Images/Otis_right_idle1.png";
+            
+            var Otis_left=new Image();
+            Otis_left.src="./Images/Otis_left_idle1.png";
+            
+            // Define the Player Object
+            var player={
+                x:50, 
+                y:50, 
+                w:16,
+                h:32,
+                direction: "right", 
+                img_right: Otis_right,
+                img_left: Otis_left
+            };
+
+            var Wall ={
+                x:90,
+                y:90,
+                w:30,
+                h:40
+            }
+
+            var Wall2 ={
+                x:200,
+                y:200,
+                w:30,
+                h:40
+            }
+
+             var Wall3 ={
+                x:400,
+                y:300,
+                w:100,
+                h:40
+            }
+
+            var wall_arr = [Wall,Wall2,Wall3];
+
+            function collision(x1,y1,w1,h1,x2,y2,w2,h2){
+                let overlapX = false;
+                let overlapY = false;
+                let collisn = false;
+                // Check X overlap
+                if((x1+w1>=x2) & (x1<=x2+w2)){
+                    overlapX = true;
+                }
+                //Check Y overlap
+                if((y1+h1>=y2) & (y1<=y2+h2)){
+                    overlapY = true;
+                } 
+
+                if((overlapX == true) & (overlapY == true)){
+                    collisn = true;
+                }
+
+                return collisn;
+            }
+
+
+         
+
+            //var direction ="Right";
+            
+            // Background Image
+            var Background=new Image();
+            Background.src="./Images/backround.png";
+
+            /*
+            if (direction ="Right"){
+
+            Player.src="./Images/Player_Right.png";
+
+            }  if(direction ="Left" ){
+                Player.src="./Images/Player_Left.png";
+            }
+                */
+            
+            //var Player=new Image();
+            
+            //var player ={x:50,y:50,img:Player};
+            
+
+            document.addEventListener("keydown",Kdown);
+            document.addEventListener("keyup",Kup);
+
+            // keyup function
+            function Kup(event){
+                keyPressed[event.key] =false;
+
+            }
+
+            // keydown function
+            function Kdown(event){
+                keyPressed[event.key] =true;
+                /*if(event.key === "ArrowUp"){
+                    player.y--;
+                }  if(
+                    event.key === "ArrowDown"){
+                        player.y++;
+                }  if(event.key === "ArrowRight"){
+                    player.x++;
+                }*/
+            }
+
+            function positionX(x1,y1,w1,h1,x2,y2,w2,h2){
+                let Xloc = "middle";
+                if(x1+w1<x2) {
+                    Xloc = "left";
+                } else if(x1>x2+w2){
+                    Xloc = "right";
+                } 
+
+                return Xloc;
+                    
+            }
+
+            function positionY(x1,y1,w1,h1,x2,y2,w2,h2){
+                            let Yloc = "middle";
+                            if(y1+h1<y2) {
+                                Yloc = "above";
+                            } else if(y1>y2+h2){
+                                Yloc = "below";
+                            } 
+
+                            return Yloc;
+                                
+                        }
+
+            function setXYnew(player){
+                // Move the player
+                // sets xnew and ynew
+                xnew = player.x;
+                ynew = player.y;
+
+                for (idx in keyPressed){
+                    if (idx === "ArrowUp" || idx === "w") {
+                        if (keyPressed[idx] == true){
+                            ynew = player.y - 1;
+                        }
+                    
+                    }
+                    if (idx === "ArrowDown" || idx === "s") {
+                        if (keyPressed[idx] == true){
+                            ynew = player.y + 1;
+                        }
+                    }
+                    
+                    if (idx === "ArrowRight" || idx === "d") {
+                        if (keyPressed[idx] == true){
+                            xnew = player.x + 1;
+                            player.direction = "right";
+
+                        }
+                    }
+                    if (idx === "ArrowLeft" || idx === "a") {
+                        if (keyPressed[idx] == true){
+                            xnew = player.x - 1;
+                            player.direction = "left";
+                            
+
+                        }
+                    }
+                }
+                var XYnew = {x: xnew, y: ynew};
+                return XYnew;
+
+            }
+            
+
+            //---------------------------------------
+            // Game Loop
+            function draw(){
+
+                
+
+                // What is this??
+                xyNew = setXYnew(player);
+                xnew = xyNew.x;
+                ynew = xyNew.y;
+
+                for(W of wall_arr){
+                    // Check for collision and move if false
+                    if(collision(xnew,ynew,player.w,player.h,W.x,W.y,W.w,W.h)){
+                        if((positionX(player.x,player.y,player.w,player.h,W.x,W.y,W.w,W.h) === "left") || (positionX(player.x,player.y,player.w,player.h,W.x,W.y,W.w,W.h) === "right")){
+                            xnew = player.x;
+                        } else if ((positionY(player.x,player.y,player.w,player.h,W.x,W.y,W.w,W.h) === "below") || (positionY(player.x,player.y,player.w,player.h,W.x,W.y,W.w,W.h) === "above")){
+                            ynew = player.y;
+                        }
+                    }
+                }
+                
+                
+                
+                player.x = xnew;
+                player.y = ynew;
+
+
+                //Screen center adjustment
+                //X_a = X_c - player.x;
+                //Y_a = Y_c - player.y;
+
+                //Screen center adjustment
+                // X_a = 0;
+                X_m = 0;
+                Y_m = 0;
+                X_box_right = X_f + w_box;
+                X_box_left = X_f - w_box;
+                if(player.x <= X_box_left){
+                    X_m = player.x - X_box_left ;
+                }  
+                if (player.x >= X_box_right){
+                    X_m = player.x - X_box_right;
+                }
+
+                X_f = X_f + X_m; // moving fov center
+                X_sc = X_f - Canvas.width/2;
+
+                Y_box_top = Y_f - h_box;
+                Y_box_bottom = Y_f + h_box;
+                if(player.y <= Y_box_top){
+                    Y_m = Y_box_top - player.y;
+                }  
+                if (player.y >= Y_box_bottom){
+                    Y_m = Y_box_bottom - player.y;
+                }
+
+                Y_f = Y_f - Y_m; // moving fov center
+                Y_sc = Y_f - Canvas.height/2;
+
+
+                //draw the screen
+                // Draw the background
+
+                // clear the background
+                ctx.clearRect(0, 0, Canvas.width, Canvas.height) 
+                ctx.fillStyle="blue";
+                //ctx.fillRect(player.x,player.y,50,50);
+                ctx.drawImage(Background, 0-X_sc, 0-Y_sc, Canvas.width, Canvas.height);
+                ctx.drawImage(Background, -canvas.width-X_sc, 0-Y_sc, Canvas.width, Canvas.height);
+                ctx.drawImage(Background, -canvas.width-X_sc, -canvas.height-Y_sc, Canvas.width, Canvas.height);
+
+
+                //draw the walls
+                for(W of wall_arr){
+                    ctx.fillRect(W.x-X_sc, W.y-Y_sc, W.w, W.h);    
+                }
+
+
+
+                // -------------------------
+                // Draw the player
+                if(player.direction === "left"){
+                    ctx.drawImage(player.img_left, player.x-X_sc, player.y-Y_sc);
+                } else if(player.direction === "right"){
+                    ctx.drawImage(player.img_right, player.x-X_sc, player.y-Y_sc);
+                }
+
+
+                touch = collision(player.x,player.y,player.w,player.h,Wall.x,Wall.y,Wall.w,Wall.h);
+                Xlocation = positionX(player.x,player.y,player.w,player.h,Wall.x,Wall.y,Wall.w,Wall.h);
+                Ylocation = positionY(player.x,player.y,player.w,player.h,Wall.x,Wall.y,Wall.w,Wall.h);
+
+                // write text on canvas
+                ctx.font = '24px Arial';           // Font size and family
+                ctx.fillStyle = 'blue';            // Text color
+                ctx.textAlign = 'left';          // Horizontal alignment
+                ctx.textBaseline = 'middle';       // Vertical alignment
+                ctx.fillText(touch, 2, 10); // Draw text at (x=200, y=100)
+                ctx.fillText(Xlocation, 2, 40);
+                ctx.fillText(Ylocation, 2, 80);
+
+                ctx.fillText(X_f, 2, 100);
+                ctx.fillText(X_sc, 2, 120);
+                ctx.fillText(Y_f, 2, 140);
+
+                requestAnimationFrame(draw);
+            
+            }
+
+
+
+            draw();
+            
+
+
+        </script>
+    </body>
+</html>
